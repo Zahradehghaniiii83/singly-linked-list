@@ -1,0 +1,315 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node *next;
+};
+
+class linkedlist
+{
+private:
+    Node *head;
+    Node *tail;
+
+public:
+    linkedlist()
+    {
+        head = nullptr;
+        tail = nullptr;
+    }
+
+    void insertfirst(int v)
+    {
+        Node *newnode = new Node();
+        newnode->data = v;
+        newnode->next = head;
+
+        head = newnode;
+        if (tail == nullptr)
+            tail = newnode;
+    }
+
+    void insertlast(int v)
+    {
+        Node *newnode = new Node();
+        newnode->data = v;
+        newnode->next = nullptr;
+
+        if (head == nullptr)
+            head = tail = newnode;
+        else {
+            tail->next = newnode;
+            tail = newnode;
+        }
+    }
+
+    void insertpos(int index, int v)
+    {
+        if (index == 0)
+        {
+            insertfirst(v);
+            return;
+        }
+
+        Node *temp = head;
+        int count = 0;
+
+        while (temp != nullptr && count < index - 1)
+        {
+            temp = temp->next;
+            count++;
+        }
+
+        if (temp == nullptr)
+        {
+            cout << "Position out of bounds\n";
+            return;
+        }
+
+        Node *newnode = new Node();
+        newnode->data = v;
+        newnode->next = temp->next;
+        temp->next = newnode;
+
+        if (temp == tail)
+            tail = newnode;
+    }
+
+    void delfirst()
+    { 
+        if (head == nullptr)
+            return;
+
+        Node *temp = head;
+        head = head->next;
+
+        if (head == nullptr)
+            tail = nullptr;
+
+        delete temp;
+    }
+
+    void dellast()
+    {
+        if (head == nullptr)
+            return;
+
+        if (head == tail)
+        {
+            delete head;
+            head = tail = nullptr;
+            return;
+        }
+
+        Node *temp = head;
+        while (temp->next != tail)
+            temp = temp->next;
+
+        delete tail;
+        tail = temp;
+        tail->next = nullptr;
+    }
+
+    void delpos(int index)
+    {
+        if (index == 0)
+        {
+            delfirst();
+            return;
+        }
+
+        Node *temp = head;
+        int count = 0;
+
+        while (temp->next != nullptr && count < index - 1)
+        {
+            temp = temp->next;
+            count++;
+        }
+
+        if (temp->next == nullptr)
+        {
+            cout << "Index out of range\n";
+            return;
+        }
+
+        Node *nodetodel = temp->next;
+        temp->next = nodetodel->next;
+
+        if (nodetodel == tail)
+            tail = temp;
+
+        delete nodetodel;
+    }
+
+    int sum()
+    {
+        int s = 0;
+        Node *temp = head;
+        while (temp != nullptr)
+        {
+            s += temp->data;
+            temp = temp->next;
+        }
+        return s;
+    }
+
+    void reverse()
+    {
+        Node *prev = nullptr;
+        Node *current = head;
+        Node *next = nullptr;
+
+        tail = head;
+
+        while (current != nullptr)
+        {
+            next = current->next;
+            current->next = prev;
+            prev = current;
+            current = next;
+        }
+
+        head = prev;
+    }
+
+    int count()
+    {
+        int counter = 0;
+        Node *temp = head;
+        while (temp != nullptr)
+        {
+            temp = temp->next;
+            counter++;
+        }
+        return counter;
+    }
+
+    int findmax()
+    {
+        if (head == nullptr) return -1;
+
+        int mx = head->data;
+        Node *temp = head->next;
+
+        while (temp != nullptr)
+        {
+            if (temp->data > mx)
+                mx = temp->data;
+            temp = temp->next;
+        }
+        return mx;
+    }
+
+    int findmin()
+    {
+        if (head == nullptr) return -1;
+
+        int mn = head->data;
+        Node *temp = head->next;
+
+        while (temp != nullptr)
+        {
+            if (temp->data < mn)
+                mn = temp->data;
+            temp = temp->next;
+        }
+        return mn;
+    }
+
+    bool search(int x)
+    {
+        Node *temp = head;
+        while (temp != nullptr)
+        {
+            if (temp->data == x)
+                return true;
+            temp = temp->next;
+        }
+        return false;
+    }
+
+    void shift(int sh)
+    {
+        Node *temp = head;
+        while (temp != nullptr)
+        {
+            temp->data += sh;
+            temp = temp->next;
+        }
+    }
+
+    void swap(int v1, int v2)
+    {
+        if (v1 == v2) return;
+
+        Node *prev1 = nullptr, *curr1 = head;
+        Node *prev2 = nullptr, *curr2 = head;
+
+        while (curr1 != nullptr && curr1->data != v1)
+        {
+            prev1 = curr1;
+            curr1 = curr1->next;
+        }
+
+        while (curr2 != nullptr && curr2->data != v2)
+        {
+            prev2 = curr2;
+            curr2 = curr2->next;
+        }
+
+        if (curr1 == nullptr || curr2 == nullptr)
+        {
+            cout << "One or both values not found\n";
+            return;
+        }
+
+        if (prev1 != nullptr)
+            prev1->next = curr2;
+        else
+            head = curr2;
+
+        if (prev2 != nullptr)
+            prev2->next = curr1;
+        else
+            head = curr1;
+
+        Node *temp = curr1->next;
+        curr1->next = curr2->next;
+        curr2->next = temp;
+
+        if (curr1->next == nullptr) tail = curr1;
+        if (curr2->next == nullptr) tail = curr2;
+    }
+
+    void display()
+    {
+        Node *temp = head;
+        while (temp != nullptr)
+        {
+            cout << temp->data << "->";
+            temp = temp->next;
+        }
+        cout << "null\n";
+    }
+};
+
+int main()
+{
+    linkedlist list;
+
+    list.insertfirst(10);
+    list.insertlast(20);
+    list.insertlast(30);
+    list.insertpos(1, 15);
+
+    list.display();
+
+    list.delfirst();
+    list.dellast();
+
+    list.display();
+
+    return 0;
+}
